@@ -4,20 +4,20 @@
 // Harita resimleri (uydu karoları) burada saklanmaz.
 // =============================================================
 
-const ONBELLEK = 'kiblegah-v1';
+const ONBELLEK = 'kiblegah-v2';
 const DOSYALAR = [
   './', 'index.html', 'style.css', 'app.js', 'kible-hesap.js',
   'manifest.webmanifest', 'ikonlar/ikon-192.png', 'ikonlar/ikon-512.png',
 ];
-const LEAFLET = [
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+const KUTUPHANE = [
+  'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css',
+  'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js',
 ];
 
 self.addEventListener('install', olay => {
   olay.waitUntil(caches.open(ONBELLEK).then(o => Promise.all([
     o.addAll(DOSYALAR.map(d => new Request(d, { cache: 'reload' }))),
-    o.addAll(LEAFLET.map(d => new Request(d, { mode: 'cors' }))).catch(() => {}),
+    o.addAll(KUTUPHANE.map(d => new Request(d, { mode: 'cors' }))).catch(() => {}),
   ])));
   self.skipWaiting();
 });
@@ -28,8 +28,8 @@ self.addEventListener('activate', olay => {
 self.addEventListener('fetch', olay => {
   if (olay.request.method !== 'GET') return;
   const url = new URL(olay.request.url);
-  // Leaflet: sürümü sabit, önce kayıtlı kopya
-  if (LEAFLET.includes(url.href)) {
+  // Harita kütüphanesi: sürümü sabit, önce kayıtlı kopya
+  if (KUTUPHANE.includes(url.href)) {
     olay.respondWith(caches.match(url.href).then(k => k || fetch(olay.request)));
     return;
   }

@@ -13,7 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="ikonlar/ikon-192.png">
   <link rel="apple-touch-icon" href="ikonlar/ikon-192.png">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -32,17 +32,26 @@
     </div>
   </section>
 
-  <!-- Haritanın her zaman kuzeyi yukarıda: küçük kuzey işareti -->
-  <div id="kuzey" title="Harita her zaman kuzey yukarıda">K<br>▲</div>
+  <!-- Kuzey işareti: harita dönünce iğne kuzeyi gösterir; dokununca kuzey yukarı gelir -->
+  <button id="kuzey" aria-label="Kuzeyi yukarı al"><span id="kuzeyIgne"><b>K</b><i></i></span></button>
 
-  <!-- Altta: düğmeler -->
-  <nav id="dugmeler">
-    <button id="btnKonum">📍 Konumuma dön</button>
-    <button id="btnKabe">🕋 Tüm çizgi</button>
-    <button id="btnYerler">⭐ Yerlerim</button>
-    <button id="btnIsim" aria-pressed="false">🏷️ Yol adları</button>
-    <button id="btnYardim" aria-label="Nasıl kullanılır">❔</button>
-  </nav>
+  <!-- Altta: döndürme çubuğu + düğmeler -->
+  <div id="alt">
+    <div id="donme">
+      <button id="btnSola" aria-label="Sola çevir">⟲</button>
+      <input id="donmeKaydirici" type="range" min="0" max="359" step="1" value="0" aria-label="Haritayı çevir">
+      <button id="btnSaga" aria-label="Sağa çevir">⟳</button>
+      <span id="donmeYazi">0°</span>
+      <button id="btnKibleYukari">🕋⬆ Kıble yukarı</button>
+    </div>
+    <nav id="dugmeler">
+      <button id="btnKonum">📍 Konumum</button>
+      <button id="btnKabe">🌍 Tüm çizgi</button>
+      <button id="btnYerler">⭐ Yerlerim</button>
+      <button id="btnIsim" aria-pressed="false">🏷️ Yollar</button>
+      <button id="btnYardim" aria-label="Nasıl kullanılır">❔</button>
+    </nav>
+  </div>
 
   <div id="ipucu" hidden></div>
 
@@ -83,16 +92,18 @@
         <li><b>Konumumu bul</b>'a bas. Harita evinin üstüne yaklaşır.</li>
         <li>Yeşil nokta tam evinin üstünde değilse (içeride GPS 10–30 m şaşabilir) <b>noktayı sürükle</b> ya da <b>haritada evine dokun</b>.</li>
         <li>Altın çizgi Kâbe'ye giden en kısa yoldur. Ok <b>KIBLE</b> yönünü gösterir.</li>
+        <li><b>Haritayı çevir:</b> iki parmakla döndür ya da alttaki çubuğu kaydır (⟲ ⟳ ile derece derece). Evinin duvarı ekranda dümdüz olana kadar çevir; böylece kıblenin duvarına göre ne tarafa düştüğünü kolayca görürsün.</li>
+        <li><b>🕋⬆ Kıble yukarı</b>'ya basarsan harita, kıble ekranın tam yukarısına gelecek şekilde döner.</li>
         <li>Çizginin çatını, duvarını ya da sokağı hangi açıyla kestiğine bak. Evde hangi duvara, hangi köşeye dönmen gerektiğini buradan çıkar.</li>
       </ol>
       <p class="kucuk"><b>Derece ne demek?</b> Kuzeyden başlayıp saat yönünde dönülen açı. 0° kuzey, 90° doğu, 180° güney, 270° batı.</p>
       <p class="kucuk"><b>Çizgi uzaktan neden eğri?</b> Dünya yuvarlak; düz kâğıt haritada en kısa yol kavis gibi görünür. Doğru olan budur. Düz çizgi çekseydik birkaç derece şaşardı.</p>
-      <p class="kucuk">Harita her zaman <b>kuzey yukarıda</b> durur, döndürülmez.</p>
+      <p class="kucuk">Sağ üstteki <b>K</b> iğnesi hep kuzeyi gösterir. Ona dokunursan harita yeniden kuzey yukarı olur.</p>
       <button class="kapat ana">Anladım</button>
     </div>
   </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
   <script src="kible-hesap.js"></script>
   <script src="app.js"></script>
   <script>

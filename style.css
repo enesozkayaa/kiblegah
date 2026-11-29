@@ -12,8 +12,9 @@ body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; co
 button { font: inherit; touch-action: manipulation; cursor: pointer; }
 
 #harita { position: fixed; inset: 0; background: #1a1a1a; }
-.leaflet-container { font: inherit; }
-.leaflet-control-attribution { font-size: 10px; max-width: 70vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.maplibregl-ctrl-attrib { font-size: 10px; }
+/* Telif düğmesi bilgi kartının altında, sol üstte */
+.maplibregl-ctrl-top-left { top: calc(max(10px, env(safe-area-inset-top)) + 86px); }
 
 /* Üst bilgi kartı */
 #bilgi {
@@ -33,21 +34,46 @@ button { font: inherit; touch-action: manipulation; cursor: pointer; }
 #kuzey {
   position: fixed; z-index: 1000; right: 10px;
   top: calc(max(10px, env(safe-area-inset-top)) + 96px);
-  width: 40px; height: 40px; border-radius: 50%;
-  display: grid; place-items: center; text-align: center;
-  font-size: 11px; line-height: 1; font-weight: 800; color: var(--altin2);
-  background: #08251bdd; border: 1px solid #e8c15a88;
+  width: 46px; height: 46px; border-radius: 50%; padding: 0;
+  display: grid; place-items: center;
+  background: #08251bdd; border: 1px solid #e8c15a88; box-shadow: 0 3px 10px #0008;
+}
+#kuzeyIgne { position: relative; width: 46px; height: 46px; display: block; transition: transform .05s linear; }
+#kuzeyIgne b { position: absolute; left: 0; right: 0; top: 3px; text-align: center; font-size: 12px; color: #ff6b5b; }
+#kuzeyIgne i {
+  position: absolute; left: 50%; top: 17px; margin-left: -5px;
+  border-left: 5px solid transparent; border-right: 5px solid transparent;
+  border-bottom: 14px solid #ff6b5b;
+}
+#kuzeyIgne i::after {
+  content: ''; position: absolute; left: -5px; top: 14px;
+  border-left: 5px solid transparent; border-right: 5px solid transparent;
+  border-top: 12px solid #f6f1e1;
 }
 
 /* Alt düğmeler */
-#dugmeler {
+#alt {
   position: fixed; z-index: 1000; left: 0; right: 0;
-  bottom: max(18px, calc(env(safe-area-inset-bottom) + 18px));
-  display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
-  padding: 0 10px;
+  bottom: max(22px, calc(env(safe-area-inset-bottom) + 10px));
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 8px;
+}
+#donme {
+  display: flex; align-items: center; gap: 6px; width: min(560px, 100%);
+  padding: 6px 8px; border-radius: 999px;
+  background: #08251be6; border: 1px solid #e8c15a77; box-shadow: 0 4px 14px #0008;
+}
+#donme button {
+  flex: none; min-width: 38px; height: 38px; border-radius: 999px; font-size: 20px; line-height: 1;
+  color: var(--yazi); background: #ffffff14; border: 1px solid #e8c15a66; touch-action: none; user-select: none;
+}
+#donme #btnKibleYukari { font-size: 13.5px; font-weight: 700; padding: 0 10px; color: #2a1d00; background: var(--altin); border: 0; }
+#donmeKaydirici { flex: 1; min-width: 60px; accent-color: var(--altin); height: 30px; }
+#donmeYazi { flex: none; width: 34px; text-align: right; font-size: 13px; font-weight: 700; color: var(--altin2); }
+#dugmeler {
+  display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;
 }
 #dugmeler button {
-  font-size: 15px; padding: 10px 13px; border-radius: 999px;
+  font-size: 14.5px; padding: 9px 11px; border-radius: 999px;
   color: var(--yazi); background: #08251be6; border: 1px solid #e8c15a77;
   box-shadow: 0 4px 14px #0008;
 }
@@ -56,22 +82,23 @@ button { font: inherit; touch-action: manipulation; cursor: pointer; }
 
 #ipucu {
   position: fixed; z-index: 1001; left: 50%; transform: translateX(-50%);
-  bottom: calc(max(18px, calc(env(safe-area-inset-bottom) + 18px)) + 60px);
+  bottom: 150px;
   max-width: calc(100% - 30px); padding: 9px 14px; border-radius: 12px;
   background: #000c; color: #fff; font-size: 14px; text-align: center;
 }
 
 /* Harita üstü işaretler */
-.ev-kutu { display: grid; place-items: center; }
+.ev-kutu { width: 48px; height: 48px; display: grid; place-items: center; cursor: grab; }
 .ev-nokta {
   position: relative; width: 26px; height: 26px; border-radius: 50%;
   background: #2ecc71; border: 3px solid #fff; box-shadow: 0 0 0 2px #0f3d2e, 0 3px 10px #000a;
 }
 .ev-nokta::after { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: #0f3d2e; }
-.ok-kutu { position: relative; width: 0; height: 0; pointer-events: none; }
+.ok-kutu { width: 0; height: 0; pointer-events: none; }
+.ok-kutu > * { pointer-events: none; }
 .ok-kutu .ok { position: absolute; left: -22px; bottom: 0; width: 44px; height: 150px; transform-origin: 50% 100%; }
 .ok-kutu .etiket {
-  position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
+  position: absolute; left: 0; top: -172px; transform: translate(-50%, -50%); white-space: nowrap;
   padding: 4px 10px; border-radius: 999px; font-weight: 900; font-size: 15px; letter-spacing: 1px;
   color: #2a1d00; background: var(--altin2); border: 2px solid #5a3f00; box-shadow: 0 3px 10px #000a;
 }
