@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--
+  Kıblegah - uygulama simgesini çizer. Adres sonuna ?boyut=512&pay=0.08 yazılır.
+  PNG'ye çevirmek için (Edge görünmez modda ekran görüntüsü alır):
+    msedge --headless --user-data-dir=<geçici klasör> --hide-scrollbars --window-size=512,512 --screenshot=ikonlar/ikon-512.png "file:///.../araclar/ikon-ciz.html?boyut=512&pay=0.08"
+-->
+<html>
+<head>
+<meta charset="UTF-8">
+<style>html, body { margin: 0; background: #08251b; overflow: hidden; } canvas { display: block; }</style>
+</head>
+<body>
+<script>
+  const ayar = new URLSearchParams(location.search);
+  const boyut = +(ayar.get('boyut') || 512);
+  const pay = +(ayar.get('pay') || 0.08);
+  const c = document.createElement('canvas');
+  c.width = c.height = boyut;
+  document.body.appendChild(c);
+  const g = c.getContext('2d');
+  g.scale(boyut / 512, boyut / 512);
+
+  // Zemin: koyu yeşil
+  const arka = g.createRadialGradient(256, 200, 20, 256, 256, 420);
+  arka.addColorStop(0, '#2a7a5a'); arka.addColorStop(0.5, '#0f3d2e'); arka.addColorStop(1, '#06201a');
+  g.fillStyle = arka; g.fillRect(0, 0, 512, 512);
+
+  g.save();
+  const k = 1 - pay * 2;
+  g.translate(256, 256); g.scale(k, k); g.translate(-256, -256);
+
+  // Altın pusula halkası ve çentikler
+  g.strokeStyle = '#e8c15a'; g.lineWidth = 10;
+  g.beginPath(); g.arc(256, 256, 200, 0, Math.PI * 2); g.stroke();
+  for (let i = 0; i < 16; i++) {
+    const a = i * Math.PI / 8, uzun = i % 4 === 0;
+    g.lineWidth = uzun ? 8 : 4;
+    g.beginPath();
+    g.moveTo(256 + Math.sin(a) * 200, 256 - Math.cos(a) * 200);
+    g.lineTo(256 + Math.sin(a) * (uzun ? 170 : 182), 256 - Math.cos(a) * (uzun ? 170 : 182));
+    g.stroke();
+  }
+
+  // Ev (aşağıda solda, çatı)
+  g.fillStyle = '#f6f1e1';
+  g.beginPath(); g.moveTo(120, 360); g.lineTo(170, 318); g.lineTo(220, 360); g.closePath(); g.fill();
+  g.fillRect(132, 358, 76, 52);
+  g.fillStyle = '#0f3d2e'; g.fillRect(160, 378, 20, 32);
+
+  // Evden Kâbe'ye kavisli altın çizgi + ok
+  g.strokeStyle = '#ffdf8a'; g.lineWidth = 14; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(178, 304); g.quadraticCurveTo(220, 190, 318, 170); g.stroke();
+  g.fillStyle = '#ffdf8a';
+  g.save(); g.translate(330, 167); g.rotate(-0.18);
+  g.beginPath(); g.moveTo(26, 0); g.lineTo(-14, -22); g.lineTo(-6, 0); g.lineTo(-14, 22); g.closePath(); g.fill();
+  g.restore();
+
+  // Kâbe (siyah küp, altın kuşak)
+  g.save(); g.translate(368, 150);
+  g.fillStyle = '#111'; g.fillRect(-46, -40, 92, 84);
+  g.fillStyle = '#2a2a2a'; g.beginPath(); g.moveTo(-46, -40); g.lineTo(-30, -56); g.lineTo(58, -56); g.lineTo(46, -40); g.closePath(); g.fill();
+  g.fillStyle = '#1c1c1c'; g.beginPath(); g.moveTo(46, -40); g.lineTo(58, -56); g.lineTo(58, 28); g.lineTo(46, 44); g.closePath(); g.fill();
+  g.fillStyle = '#e8c15a'; g.fillRect(-46, -22, 92, 12);
+  g.beginPath(); g.moveTo(46, -22); g.lineTo(58, -38); g.lineTo(58, -26); g.lineTo(46, -10); g.closePath(); g.fill();
+  g.fillStyle = '#c9a03a'; g.fillRect(-10, 8, 20, 36);
+  g.restore();
+
+  g.restore();
+</script>
+</body>
+</html>
