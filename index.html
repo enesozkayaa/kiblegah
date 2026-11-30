@@ -50,6 +50,7 @@
       <button id="btnKabe">🌍 Tüm çizgi</button>
       <button id="btnYerler">⭐ Yerlerim</button>
       <button id="btnIsim" aria-pressed="false">🏷️ Yollar</button>
+      <button id="btnPusula">🧭 Pusula</button>
       <button id="btnYardim" aria-label="Nasıl kullanılır">❔</button>
     </nav>
   </div>
@@ -61,11 +62,42 @@
     <div class="pencere">
       <img src="ikonlar/ikon-192.png" alt="" class="logo">
       <h1>Kıblegah</h1>
-      <p>Kıbleyi <b>uydu haritasında</b> gösterir: Kâbe'den evinin çatısına en kısa yolu (Google Earth'teki gibi) çizer. Çizgiyi çatına, sokağına göre okursun.</p>
-      <p class="kucuk">🧭 Telefon pusulası kullanılmaz; demir, mıknatıs ve hoparlörler pusulayı şaşırtır. Bu yöntem şaşmaz.</p>
+      <p>Kıbleyi nasıl bulmak istersin?</p>
+      <button id="btnBasla" class="ana secim"><b>🛰️ Pusulasız</b><small>Uydu haritasında Kâbe'den evinin çatısına çizgi çizer. Yönü çatına, sokağına bakarak okursun. Şaşmaz.</small></button>
+      <button id="btnPusulali" class="ana secim ana2"><b>🧭 Pusulalı</b><small>Telefonu sağa sola çevir, ok kıbleyi göstersin. Kıbleye dönünce ok yeşil olur. Demir, mıknatıs, hoparlör pusulayı şaşırtabilir.</small></button>
       <p class="kucuk">🔒 Konumun telefonundan çıkmaz. Sadece harita resimleri internetten iner.</p>
-      <button id="btnBasla" class="ana">📍 Konumumu bul</button>
       <button id="btnElle" class="ikinci">Konum vermeden haritadan seçeceğim</button>
+    </div>
+  </div>
+
+  <!-- Pusulalı kıble ekranı -->
+  <div id="pusula" hidden>
+    <div class="pusula-ust">
+      <div class="baslik">🧭 Pusula ile kıble</div>
+      <div id="pKible">Kıble: —</div>
+      <div id="pKaynak" class="kucuk">Konum bekleniyor…</div>
+    </div>
+    <div id="pKutu">
+      <div id="pTelefon" aria-hidden="true">▼</div>
+      <div id="pKadran">
+        <span class="yon k">K</span><span class="yon d">D</span><span class="yon g">G</span><span class="yon b">B</span>
+        <span id="pKabe">🕋</span>
+      </div>
+      <svg id="pOk" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M50 6 L72 44 L56 38 L56 88 L44 88 L44 38 L28 44 Z" />
+      </svg>
+    </div>
+    <div id="pDurum">Telefonu düz tut…</div>
+    <div id="pAlt" class="kucuk">Telefon yönü: —</div>
+    <div class="pusula-ayar">
+      <span>Manyetik düzeltme: <b id="pSapma">0°</b></span>
+      <button id="pSapmaEksi" aria-label="Düzeltmeyi azalt">−</button>
+      <button id="pSapmaArti" aria-label="Düzeltmeyi artır">+</button>
+    </div>
+    <p class="kucuk ipucu-p">Telefonu yere paralel, düz tut. Demir, mıknatıs, hoparlör ve prizlerden uzak dur. Ok sapıtırsa telefonu havada birkaç kez ∞ (8) çiz.</p>
+    <div class="pusula-dugme">
+      <button id="pHaritaya" class="ikinci">🛰️ Haritaya geç</button>
+      <button id="pKonum" class="ikinci">📍 Konumu yenile</button>
     </div>
   </div>
 
@@ -95,6 +127,7 @@
         <li>Altın çizgi Kâbe'ye giden en kısa yoldur. Ok <b>KIBLE</b> yönünü gösterir.</li>
         <li><b>Haritayı çevir:</b> iki parmakla döndür ya da alttaki çubuğu kaydır (⟲ ⟳ ile derece derece). Evinin duvarı ekranda dümdüz olana kadar çevir; böylece kıblenin duvarına göre ne tarafa düştüğünü kolayca görürsün.</li>
         <li><b>🧊 3D</b>'ye basarsan harita yana yatar, binalar yükselir ve evinden kıbleye doğru altın bir perde çıkar. <b>🗺️ 2D</b>'ye basınca eski düz haline döner.</li>
+        <li><b>🧭 Pusula</b>: telefonu düz tutup kendi etrafında dön; ok kıbleyi gösterir, kıbleye dönünce ok yeşil olur ve telefon titrer. Pusula demir ve mıknatıstan şaşabilir; emin olmak için haritayla karşılaştır.</li>
         <li><b>🕋⬆ Kıble yukarı</b>'ya basarsan harita, kıble ekranın tam yukarısına gelecek şekilde döner.</li>
         <li>Çizginin çatını, duvarını ya da sokağı hangi açıyla kestiğine bak. Evde hangi duvara, hangi köşeye dönmen gerektiğini buradan çıkar.</li>
       </ol>
@@ -108,6 +141,7 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
   <script src="kible-hesap.js"></script>
   <script src="app.js"></script>
+  <script src="pusula.js"></script>
   <script>
     // iPhone sayfanın kendisini büyütmesin (haritadaki iki parmak yakınlaştırma çalışmaya devam eder)
     ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));

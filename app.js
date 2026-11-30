@@ -151,6 +151,7 @@
     $('yonAdi').textContent = K.yonAdi(kibleYon);
     $('mesafe').textContent = "Kâbe'ye " + sayi(km, km < 10 ? 2 : 0) + ' km';
     $('kaynak').textContent = kaynakYazi || '';
+    window.dispatchEvent(new CustomEvent('kible-nokta'));
   }
 
   // Noktayı elle taşı: sürükle ya da haritaya dokun
@@ -300,6 +301,9 @@
   $('btnYardim').onclick = () => { $('yardimPerde').hidden = false; };
   document.querySelectorAll('.perde .kapat').forEach(b => { b.onclick = () => { b.closest('.perde').hidden = true; }; });
   document.querySelectorAll('.perde').forEach(p => p.addEventListener('click', e => { if (e.target === p && p.id !== 'acilis') p.hidden = true; }));
+
+  // Pusula ekranı (pusula.js) buradaki bilgileri kullanır
+  window.Kiblegah = { nokta: () => nokta, kibleYon: () => kibleYon, kaynak: () => $('kaynak').textContent, konumBul, ipucu };
 
   // ---------- Yerlerim (sadece bu telefonda, localStorage) ----------
   const YER_ANAHTAR = 'kiblegahYerler';
