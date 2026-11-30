@@ -25,11 +25,23 @@
         }),
         yollar: karo('Reference/World_Transportation'),
         yerler: karo('Reference/World_Boundaries_and_Places'),
+        // 3D binalar: OpenStreetMap bina şekilleri (OpenFreeMap, ücretsiz, anahtarsız). Sadece 3D açıkken yüklenir.
+        bina: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
       },
       layers: [
         { id: 'uydu', type: 'raster', source: 'uydu' },
         { id: 'yollar', type: 'raster', source: 'yollar', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.9 } },
         { id: 'yerler', type: 'raster', source: 'yerler', layout: { visibility: 'none' } },
+        {
+          id: 'binalar', type: 'fill-extrusion', source: 'bina', 'source-layer': 'building', minzoom: 14,
+          layout: { visibility: 'none' },
+          paint: {
+            'fill-extrusion-color': '#ece4cf',
+            'fill-extrusion-opacity': 0.88,
+            'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
+            'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+          },
+        },
       ],
     },
     center: [35, 39], zoom: 5, minZoom: 1, maxZoom: 20.5,
@@ -53,6 +65,12 @@
     harita.addSource('kible', { type: 'geojson', data: bos });
     harita.addLayer({ id: 'kibleGolge', type: 'line', source: 'kible', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#000', 'line-opacity': 0.55, 'line-width': 8 } });
     harita.addLayer({ id: 'kibleCizgi', type: 'line', source: 'kible', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffd166', 'line-width': 4 } });
+    // 3D'de evinden kıbleye doğru yükselen altın "perde": binaların üstünden de görünür
+    harita.addSource('kibleDuvar', { type: 'geojson', data: bos });
+    harita.addLayer({
+      id: 'kibleDuvar', type: 'fill-extrusion', source: 'kibleDuvar', layout: { visibility: uc ? 'visible' : 'none' },
+      paint: { 'fill-extrusion-color': '#ffd166', 'fill-extrusion-opacity': 0.65, 'fill-extrusion-height': 80, 'fill-extrusion-base': 0 },
+    });
     hazir = true;
     if (nokta) noktaKoy(nokta.lat, nokta.lng, $('kaynak').textContent, sonDogruluk);
   });
@@ -95,6 +113,19 @@
     return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [nk] } };
   }
 
+  // Evinden kıble yönünde 500 m uzunluğunda, 2,4 m kalınlığında ince şerit (3D'de yükseltilir)
+  function kibleDuvari(lat, lng, yon) {
+    const r = yon * Math.PI / 180, mEnlem = 110540, mBoylam = 111320 * Math.cos(lat * Math.PI / 180);
+    const kay = (kuzey, dogu) => [lng + dogu / mBoylam, lat + kuzey / mEnlem];
+    const ileri = d => [d * Math.cos(r), d * Math.sin(r)];
+    const yan = w => [-w * Math.sin(r), w * Math.cos(r)];
+    const nk = [[3, -1.2], [500, -1.2], [500, 1.2], [3, 1.2], [3, -1.2]].map(([d, w]) => {
+      const [k1, d1] = ileri(d), [k2, d2] = yan(w);
+      return kay(k1 + k2, d1 + d2);
+    });
+    return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [nk] } };
+  }
+
   let cizgiListe = [];
   function noktaKoy(lat, lng, kaynakYazi, gpsDogruluk) {
     lng = derece360(lng + 180) - 180;
@@ -107,6 +138,7 @@
     if (hazir) {
       harita.getSource('kible').setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: cizgiListe } });
       harita.getSource('dogruluk').setData(gpsDogruluk ? daire(lat, lng, gpsDogruluk) : bos);
+      harita.getSource('kibleDuvar').setData(kibleDuvari(lat, lng, kibleYon));
     }
     kabeIsaret.setLngLat(cizgiListe[cizgiListe.length - 1]); // 180. meridyeni aşan çizgide Kâbe işareti çizginin ucunda dursun
 
@@ -239,6 +271,29 @@
     $('btnIsim').setAttribute('aria-pressed', String(acik));
     try { localStorage.setItem('kiblegahIsimler', acik ? '1' : '0'); } catch (x) { /* önemli değil */ }
   }
+  // ---------- 3D ----------
+  let uc = false;
+  function ucBoyut(acik) {
+    uc = acik;
+    const g = acik ? 'visible' : 'none';
+    if (hazir) { harita.setLayoutProperty('binalar', 'visibility', g); harita.setLayoutProperty('kibleDuvar', 'visibility', g); }
+    else harita.once('load', () => harita.setLayoutProperty('binalar', 'visibility', g));
+    const b = $('btn3D');
+    b.setAttribute('aria-pressed', String(acik));
+    b.textContent = acik ? '🗺️ 2D' : '🧊 3D';
+    if (acik) {
+      harita.setMaxPitch(70);
+      harita.touchPitch.enable();
+      harita.easeTo({ pitch: 60, zoom: Math.max(harita.getZoom(), 16.5), duration: 900 });
+      ipucu('3D açık 🧊 İki parmakla yukarı-aşağı kaydırarak haritayı eğebilirsin. Bazı binalar haritada olmayabilir.', 7000);
+    } else {
+      harita.touchPitch.disable();
+      harita.easeTo({ pitch: 0, duration: 600 });
+      harita.once('moveend', () => { if (!uc) harita.setMaxPitch(0); });
+    }
+  }
+  $('btn3D').onclick = () => ucBoyut(!uc);
+
   $('btnIsim').onclick = () => isimleriAyarla($('btnIsim').getAttribute('aria-pressed') !== 'true');
   try { if (localStorage.getItem('kiblegahIsimler') === '1') isimleriAyarla(true); } catch (x) { /* önemli değil */ }
 
