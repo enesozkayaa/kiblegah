@@ -192,3 +192,23 @@ button { font: inherit; touch-action: manipulation; cursor: pointer; }
 .ipucu-p { max-width: 420px; margin: 0; }
 .pusula-dugme { display: flex; gap: 8px; width: min(420px, 100%); }
 .pusula-dugme button { flex: 1; margin-top: 0; }
+
+/* Arama */
+.perde.ust { place-items: start center; padding-top: max(16px, env(safe-area-inset-top)); }
+#araForm { display: flex; gap: 8px; }
+#araKutu {
+  flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; font-size: 17px;
+  color: #1b1b1b; background: #fffdf5; border: 2px solid var(--altin); outline: none;
+}
+#araForm button { padding: 0 16px; border-radius: 12px; font-size: 16px; font-weight: 800; color: #2a1d00; background: var(--altin); border: 0; }
+.ara-hizli { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.ara-hizli button { padding: 7px 12px; border-radius: 999px; font-size: 14px; color: var(--yazi); background: #ffffff14; border: 1px solid #e8c15a66; }
+#araSonuc { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 6px; }
+#araSonuc button {
+  width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; border-radius: 12px;
+  color: var(--yazi); background: #00000033; border: 1px solid #ffffff1f;
+}
+#araSonuc button:active { background: #e8c15a33; }
+#araSonuc .ikon { font-size: 22px; flex: none; }
+#araSonuc .ad { flex: 1; font-weight: 600; font-size: 15.5px; }
+#araSonuc .ad small { display: block; font-weight: 400; font-size: 13px; opacity: .75; margin-top: 2px; }

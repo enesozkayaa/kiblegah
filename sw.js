@@ -4,7 +4,7 @@
 // Harita resimleri (uydu karoları) burada saklanmaz.
 // =============================================================
 
-const ONBELLEK = 'kiblegah-v4';
+const ONBELLEK = 'kiblegah-v5';
 const DOSYALAR = [
   './', 'index.html', 'style.css', 'app.js', 'pusula.js', 'kible-hesap.js',
   'manifest.webmanifest', 'ikonlar/ikon-192.png', 'ikonlar/ikon-512.png',

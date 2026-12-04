@@ -45,6 +45,7 @@
       <button id="btnKibleYukari">🕋⬆ Kıble yukarı</button>
     </div>
     <nav id="dugmeler">
+      <button id="btnAra">🔍 Ara</button>
       <button id="btnKonum">📍 Konumum</button>
       <button id="btn3D" aria-pressed="false">🧊 3D</button>
       <button id="btnKabe">🌍 Tüm çizgi</button>
@@ -101,6 +102,24 @@
     </div>
   </div>
 
+  <!-- Arama -->
+  <div id="araPerde" class="perde ust" hidden>
+    <div class="pencere">
+      <h2>🔍 Yer ara</h2>
+      <form id="araForm" autocomplete="off">
+        <input id="araKutu" type="search" enterkeyhint="search" placeholder="Cami, mahalle, cadde, adres, şehir…" aria-label="Aranacak yer">
+        <button type="submit" aria-label="Ara">Ara</button>
+      </form>
+      <div class="ara-hizli">
+        <button type="button" id="btnCamiler">🕌 Camileri bul</button>
+      </div>
+      <p id="araDurum" class="kucuk">Ne istersen yaz: "Kocatepe Camii", "Bahçelievler Mahallesi", "Atatürk Caddesi 15 Konak", "Konya"… Koordinat da olur: 41.0082, 28.9784<br><br>🕌 <b>Camileri bul</b>: kutuya semt ya da mahalle yazıp basarsan oradaki camileri, kutu boşsa haritada baktığın yerdeki camileri listeler.</p>
+      <ul id="araSonuc"></ul>
+      <p class="kucuk">🔒 Sadece yazdığın kelimeler arama hizmetine (OpenStreetMap / Photon) gider. Konumun gönderilmez.</p>
+      <button class="kapat ikinci" type="button">Kapat</button>
+    </div>
+  </div>
+
   <!-- Yerlerim -->
   <div id="yerlerPerde" class="perde" hidden>
     <div class="pencere">
@@ -122,6 +141,7 @@
     <div class="pencere">
       <h2>❔ Nasıl kullanılır?</h2>
       <ol>
+        <li><b>🔍 Ara</b> ile cami, mahalle, cadde, adres ya da şehir arayabilirsin. Sonuca dokununca nokta oraya konur.</li>
         <li><b>Konumumu bul</b>'a bas. Harita evinin üstüne yaklaşır.</li>
         <li>Yeşil nokta tam evinin üstünde değilse (içeride GPS 10–30 m şaşabilir) <b>noktayı sürükle</b> ya da <b>haritada evine dokun</b>.</li>
         <li>Altın çizgi Kâbe'ye giden en kısa yoldur. Ok <b>KIBLE</b> yönünü gösterir.</li>
